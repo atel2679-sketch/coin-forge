@@ -1,0 +1,51 @@
+18:31:37 START temp=410
+19:02:09 END cycles=73 temp=430
+
+62 [AdLog] lines,   0.3m ..  32.3m
+
+== rewarded: closed=1, earned=1, loaded=2, request=2, show=1, shown=1
+   pairing: requests without a result before the next request = 0, results without a request = 0, open at end = 0
+   offline  12.4m.. 17.8m: 0 requests at +[] s after NET_OFF, gaps [] s, failures by code {}
+   first rewarded loaded 227 s after NET_ON
+
+== interstitial: closed=4, loaded=5, request=5, show=4, shown=4
+   pairing: requests without a result before the next request = 0, results without a request = 0, open at end = 0
+   offline  12.4m.. 17.8m: 0 requests at +[] s after NET_OFF, gaps [] s, failures by code {}
+   first interstitial loaded 20 s after NET_ON
+   loaded->shown waits (min): [1.2, 1.6, 1.0, 1.6]; loaded but never shown at the end: 1
+
+== banner: failed.0=5, loaded=26, request=1
+   offline  12.4m.. 17.8m: 0 requests at +[] s after NET_OFF, gaps [] s, failures by code {'0': 5}
+   first banner loaded 26 s after NET_ON
+
+Timeline (non-banner):
+    0.3m rewarded     request     attempt=1
+    0.6m rewarded     loaded      attempt=1 17667ms
+    2.6m interstitial request     attempt=1
+    2.7m interstitial loaded      attempt=1 5145ms
+    3.4m interstitial show        msg=DialogClosed
+    3.9m interstitial shown      
+    3.9m interstitial closed     
+    8.4m interstitial request     attempt=1
+    8.4m interstitial loaded      attempt=1 1591ms
+    9.5m interstitial show        msg=DialogClosed
+   10.0m interstitial shown      
+   10.0m interstitial closed     
+   17.9m interstitial request     attempt=1
+   18.2m interstitial loaded      attempt=1 15693ms
+   18.6m interstitial show        msg=BuyBreak
+   19.1m interstitial shown      
+   19.1m interstitial closed     
+   20.7m rewarded     show        msg=Boost2x
+   21.4m rewarded     shown      
+   21.4m rewarded     earned      msg=Boost2x
+   21.4m rewarded     closed     
+   21.4m rewarded     request     attempt=1
+   21.6m rewarded     loaded      attempt=1 12555ms
+   23.9m interstitial request     attempt=1
+   23.9m interstitial loaded      attempt=1 1969ms
+   25.0m interstitial show        msg=DialogClosed
+   25.6m interstitial shown      
+   25.6m interstitial closed     
+   30.1m interstitial request     attempt=1
+   30.1m interstitial loaded      attempt=1 1684ms

@@ -28,10 +28,14 @@ public sealed class CoinForgeDebugPanel : MonoBehaviour
         ("Consent: reset (applies on restart)", AdManager.DebugResetConsent),
         (PerfLabel, () => CoinForgePerfProbe.Begin(60)),
         ("Playtest bot (IC-05)", CoinForgePlaytestBot.Begin),
+        (AdStatsLabel, null),
+        ("Copy ad stats", CopyAdStats),
+        ("Ads: toggle forced load errors (restart)", ToggleAdErrors),
         ("Close", null),
     };
 
     const string PerfLabel = "Perf probe 60 s (closes panel)";
+    const string AdStatsLabel = "Ad stats (today)";
     GUIStyle button, label;
     string status = "";
 
@@ -85,7 +89,22 @@ public sealed class CoinForgeDebugPanel : MonoBehaviour
         blockedInput = null;
     }
 
-    static string EeaState() => "Consent EEA test: " + (PlayerPrefs.GetInt(AdManager.DebugEeaKey, 0) == 1 ? "ON" : "OFF");
+    static string EeaState() => "Consent EEA test: " + (PlayerPrefs.GetInt(AdManager.DebugEeaKey, 0) == 1 ? "ON" : "OFF")
+        + " / forced ad errors: " + (AdManager.DebugForceLoadErrors ? "ON" : "OFF");
+
+    // IC-ADS-01: per-day ad counters (AdStats) and the backoff test switch.
+    static void CopyAdStats()
+    {
+        GUIUtility.systemCopyBuffer = AdStatsStore.Summary();
+        Debug.Log("[Debug] Ad stats copied:\n" + AdStatsStore.Summary());
+    }
+
+    static void ToggleAdErrors()
+    {
+        PlayerPrefs.SetInt(AdManager.DebugFailKey, AdManager.DebugForceLoadErrors ? 0 : 1);
+        PlayerPrefs.Save();
+        Debug.Log("[Debug] " + EeaState() + " (restart the app)");
+    }
 
     static void ToggleEea()
     {
@@ -103,17 +122,20 @@ public sealed class CoinForgeDebugPanel : MonoBehaviour
             label = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(36 * s), wordWrap = true };
             label.normal.textColor = Color.white;
         }
-        float panelHeight = Top + Actions.Length * (RowHeight + RowGap) + 180;
+        float panelHeight = Top + Actions.Length * (RowHeight + RowGap) + 260;
         GUI.color = new Color(0, 0, 0, 0.85f);
         GUI.DrawTexture(new Rect(40 * s, (Top - 200) * s, 1000 * s, panelHeight * s), Texture2D.whiteTexture);
         GUI.color = Color.white;
+        GUI.Label(new Rect(Left * s, (Top + Actions.Length * (RowHeight + RowGap)) * s, ButtonWidth * s, 240 * s),
+            status, label);
         GUI.Label(new Rect(Left * s, (Top - 180) * s, ButtonWidth * s, 160 * s),
-            "IC-04 DEBUG (dev build only)\n" + status, label);
+            "IC-04 DEBUG (dev build only)", label);
 
         for (int i = 0; i < Actions.Length; i++)
         {
             var rect = new Rect(Left * s, (Top + i * (RowHeight + RowGap)) * s, ButtonWidth * s, RowHeight * s);
             if (!GUI.Button(rect, Actions[i].label, button)) continue;
+            if (Actions[i].label == AdStatsLabel) { status = AdStatsStore.Summary(); continue; }
             if (Actions[i].action == null) { Close(); continue; }
             Actions[i].action();
             status = "Done: " + Actions[i].label + " / " + EeaState();

@@ -1,0 +1,66 @@
+11:16:13 START temp=390
+11:46:35 END cycles=46 temp=460
+
+131 [AdLog] lines,   0.3m .. 101.0m
+
+== rewarded: closed=2, earned=2, loaded=3, request=3, show=2, shown=2
+   pairing: requests without a result before the next request = 0, results without a request = 0, open at end = 0
+   offline  12.7m.. 17.5m: 0 requests at +[] s after NET_OFF, gaps [] s, failures by code {}
+   first rewarded loaded 349 s after NET_ON
+
+== interstitial: closed=5, failed.0=2, loaded=6, request=8, show=5, shown=5
+   pairing: requests without a result before the next request = 0, results without a request = 0, open at end = 0
+   offline  12.7m.. 17.5m: 2 requests at +[221, 281] s after NET_OFF, gaps [60] s, failures by code {'0': 2}
+   first interstitial loaded 58 s after NET_ON
+   loaded->shown waits (min): [4.4, 5.4, 6.2, 3.8, 5.6]; loaded but never shown at the end: 1
+
+== banner: failed.0=4, loaded=81, request=1
+   offline  12.7m.. 17.5m: 0 requests at +[] s after NET_OFF, gaps [] s, failures by code {'0': 4}
+   first banner loaded 20 s after NET_ON
+
+Timeline (non-banner):
+    0.3m rewarded     request    
+    0.3m interstitial request    
+    0.3m interstitial loaded      3497ms
+    0.3m rewarded     loaded      4494ms
+    4.2m interstitial show       
+    4.8m interstitial shown      
+    4.8m interstitial closed     
+    4.8m interstitial request    
+    4.8m interstitial loaded      1624ms
+    9.6m interstitial show       
+   10.2m interstitial shown      
+   10.2m interstitial closed     
+   10.2m interstitial request    
+   10.2m interstitial loaded      1419ms
+   10.7m rewarded     show        msg=Boost2x
+   11.4m rewarded     shown      
+   11.4m rewarded     closed     
+   11.4m rewarded     earned      msg=Boost2x
+   11.4m rewarded     request    
+   11.5m rewarded     loaded      6840ms
+   15.8m interstitial show       
+   16.4m interstitial shown      
+   16.4m interstitial closed     
+   16.4m interstitial request    
+   16.4m interstitial failed      code=0 msg=Error_while_connecting_to_ad_server:_Unable_to_resolve_host_"googleads.g.doublec 280ms
+   17.4m interstitial request    
+   17.4m interstitial failed      code=0 msg=Error_while_connecting_to_ad_server:_Unable_to_resolve_host_"googleads.g.doublec 577ms
+   18.4m interstitial request    
+   18.4m interstitial loaded      2214ms
+   21.7m interstitial show       
+   22.3m interstitial shown      
+   22.3m interstitial closed     
+   22.3m interstitial request    
+   22.3m interstitial loaded      1544ms
+   22.4m rewarded     show        msg=Boost2x
+   23.2m rewarded     shown      
+   23.2m rewarded     closed     
+   23.2m rewarded     earned      msg=Boost2x
+   23.2m rewarded     request    
+   23.3m rewarded     loaded      2578ms
+   27.3m interstitial show       
+   27.9m interstitial shown      
+   27.9m interstitial closed     
+   27.9m interstitial request    
+   27.9m interstitial loaded      1682ms

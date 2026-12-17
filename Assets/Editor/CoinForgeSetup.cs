@@ -15,9 +15,9 @@ public static class CoinForgeSetup
     public const string PackageName = "com.publicvoid.coinforge";
     public const string AdMobTestAppId = "ca-app-pub-3940256099942544~3347511713";
     const string ScenePath = "Assets/Scenes/Main.unity";
-    // Release version (IC-06: 1.0.0/1, IC-06b: 1.0.1/2).
-    public const string VersionName = "1.0.1";
-    public const int VersionCode = 2;
+    // Release version (IC-06: 1.0.0/1, IC-06b: 1.0.1/2, IC-ADS-01: 1.0.2/3).
+    public const string VersionName = "1.0.2";
+    public const int VersionCode = 3;
     // IC-06b: game background (= Main camera clear colour), used for the splash/window background.
     static readonly Color32 Background = new Color32(0x1E, 0x1A, 0x16, 0xFF);
     // IC-06b app icon art (IC-03 owner: art). Imported uncompressed, max 1024.
@@ -65,6 +65,8 @@ public static class CoinForgeSetup
         SetPlayerSetting("useCustomProguardFile", true);
         // IC-06b: no "Made with Unity" splash (allowed on all Unity 6 plans); background colour for anything shown
         // before the first frame. The Android window/12+ splash colour is set by CoinForgeAndroidTheme.
+        // IC-ADS-01: plain Debug.Log lines ([AdLog]) are one logcat line each; warnings/errors keep their stack.
+        PlayerSettings.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
         PlayerSettings.SplashScreen.show = false;
         PlayerSettings.SplashScreen.showUnityLogo = false;
         PlayerSettings.SplashScreen.backgroundColor = Background;

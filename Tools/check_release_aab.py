@@ -19,8 +19,11 @@ MUST_BE_ABSENT = [
     "IC04_PERF", "IC05_PLAYTEST", "timewarp_first_shown", "IC-04 DEBUG", "Playtest bot",
     # store-screenshot build only
     "StoreShots", "-storeshot",
+    # IC-ADS-01 dev-only ad debug switch
+    "dbg_ads_fail", "DebugForceLoadErrors", "Copy ad stats",
 ]
-MUST_BE_PRESENT = ["GameState", "RewardFlow", "StartAfterConsent", "AdConfig", "ReleaseLogging", "Privacy settings"]
+MUST_BE_PRESENT = ["GameState", "RewardFlow", "StartAfterConsent", "AdConfig", "ReleaseLogging", "Privacy settings",
+                   "AdSlot", "InterstitialPolicy", "[AdLog]"]
 TEST_APP_ID = b"ca-app-pub-3940256099942544~3347511713"
 
 

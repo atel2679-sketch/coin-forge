@@ -59,6 +59,7 @@ public sealed partial class CoinForgeUI
         if (InTutorial && tutorialStep != 1) return;
         double value = IdleEngine.I.TapValue;
         IdleEngine.I.Tap();
+        AdManager.I?.NotifyTap();   // IC-ADS-01: interstitials wait until the player stops tapping
         if (value != lastTapValue)
         {
             lastTapValue = value;

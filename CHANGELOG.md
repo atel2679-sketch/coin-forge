@@ -1,5 +1,27 @@
 # Changelog — Coin Forge
 
+## v1.0.2 (versionCode 3) — 2026-12-17 — Ad loading (IC-ADS-01)
+Play release notes (en-US): "Improved stability of optional reward videos"
+
+### Ads
+- Rewarded and interstitial each run through one ad slot (Idle → Loading → Ready → Showing → Idle, plus Failed):
+  never two requests at once, a ready ad is never thrown away by another load, one reload path after Closed or
+  ShowFailed.
+- Failed loads (including no fill) back off 10 → 20 → 40 → 80 → 160 → 300 s (±20 % jitter), reset after a success.
+  No requests while offline or in the background; one retry soon after coming back (at least 10 s after the failure).
+- Ads older than 55 minutes are replaced (checked every 60 s, on return to the foreground and right before showing).
+- Rewarded buttons (Boost, Time Warp, Offline ×2) are active only while an ad is ready and fresh; otherwise
+  "Loading…". A failed show resets the button.
+- Interstitial: loaded lazily (session ≥ 150 s and cooldown ≤ 30 s left) and shown only at natural breaks —
+  after closing Stats / How to Play / the Prestige result, 1 s after a building milestone (every 25), or after a
+  purchase at least 8 minutes since the last one — never while a finger is down, never right after a tap, never
+  during intro, consent, tutorial or Welcome Back, never in the first 3 minutes after launch or return, never within
+  60 s of a rewarded ad. Opening Stats no longer shows an ad.
+
+### Measurement
+- "[AdLog]" one-line ad events (request, loaded, failed, show, shown, show_failed, closed, expired, earned) are kept
+  in release builds for adb measurements; per-day counters per format in PlayerPrefs (debug panel: "Copy ad stats").
+
 ## v1.0.1 (versionCode 2) — 2026-11-08 — Startup, intro and app icon
 ### Startup
 - Removed the Unity splash screen ("Made with Unity" and the Unity logo).

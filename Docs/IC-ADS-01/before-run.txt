@@ -1,0 +1,28 @@
+11:16:08 START temp=390
+11:16:08 fresh start
+11:20:23 interstitial/ad on screen
+11:25:47 interstitial/ad on screen
+11:26:51 boost rewarded
+11:28:50 NET_OFF
+11:32:01 interstitial/ad on screen
+11:33:37 NET_ON
+11:37:51 interstitial/ad on screen
+11:38:31 boost rewarded
+11:43:29 interstitial/ad on screen
+11:46:31 END cycles=46 temp=460
+AdLog summary:
+      4 fmt=banner ev=failed
+     22 fmt=banner ev=loaded
+      1 fmt=banner ev=request
+      5 fmt=interstitial ev=closed
+      2 fmt=interstitial ev=failed
+      6 fmt=interstitial ev=loaded
+      8 fmt=interstitial ev=request
+      5 fmt=interstitial ev=show
+      5 fmt=interstitial ev=shown
+      2 fmt=rewarded ev=closed
+      2 fmt=rewarded ev=earned
+      3 fmt=rewarded ev=loaded
+      3 fmt=rewarded ev=request
+      2 fmt=rewarded ev=show
+      2 fmt=rewarded ev=shown

@@ -4,15 +4,22 @@ using GoogleMobileAds.Ump.Api;
 using UnityEngine;
 
 /// <summary>
-/// AdMob manager (Google Mobile Ads Unity plugin v9+).
-/// - Rewarded: reward granted ONLY inside OnUserEarnedReward, then forwarded via GameEvents.
-/// - Interstitial: 5-min global cooldown, 3-min session grace, 60s after any rewarded.
-/// - Banner: anchored adaptive at bottom; UI must add BannerHeightPx inset to upgrade panel.
-/// IC-04: UMP consent (GDPR) runs first; ads are initialized only once CanRequestAds() is true.
+/// AdMob manager (Google Mobile Ads Unity plugin v11).
+/// - IC-04: UMP consent (GDPR) runs first; ads are initialized only once CanRequestAds() is true.
+/// - IC-ADS-01: rewarded and interstitial each live in an <see cref="AdSlot"/> (Idle/Loading/Ready/Showing/Failed):
+///   one request at a time, a ready ad is never thrown away by another load, exponential backoff after failures,
+///   stale ads (55 min) are replaced, and there is exactly one reload path (after Closed / ShowFailed).
+///   Rewarded: one is always kept ready. Interstitial: loaded lazily and shown only at natural breaks
+///   (<see cref="InterstitialPolicy"/>). Every ad event is written as one "[AdLog]" line (kept in release builds).
+/// - Rewards are granted exactly once (RewardFlow), only after the ad reports the reward.
+/// - Banner: anchored adaptive at bottom; UI adds BannerHeightPx inset to the upgrade panel.
 /// </summary>
 public class AdManager : MonoBehaviour
 {
     public static AdManager I { get; private set; }
+
+    /// <summary>UI state that rules out an interstitial (dialog, tutorial, rewarded in flight). Set by CoinForgeUI.</summary>
+    public static Func<bool> UiBusy;
 
     // IC-06: IDs come from Resources/AdConfig.asset (test IDs in Editor/Development Builds, production in release).
     AdConfig config;
@@ -30,32 +37,18 @@ public class AdManager : MonoBehaviour
     InterstitialAd interstitial;
     BannerView banner;
 
-    // IC-04: pacing and reward ordering live in tested Core classes.
+    // Pacing, reward ordering, slot lifecycle and interstitial timing live in tested Core classes.
     readonly RewardFlow rewardFlow = new RewardFlow();
     AdPacing pacing;
-
-    // IC-04 perf: CanShowAd() and GetHeightInPixels() are JNI calls into the plugin; GetHeightInPixels waits on the
-    // Android UI thread (busy with the banner WebView), costing ~50 ms. The UI polls both at 10 Hz (and the tutorial
-    // every frame), which caused the P95 spikes. Both are now cached; the banner height only changes when it loads.
-    const float ReadyRecheckSeconds = 30f;   // a 1 s recheck still showed ~14 ms spikes every second
-    bool readyCache;
-    float readyCheckedAt = float.NegativeInfinity;
+    InterstitialPolicy interstitialPolicy;
+    AdSlot rewardedSlot, interstitialSlot;
     float bannerHeightPx;
 
-    public bool RewardedReady
-    {
-        get
-        {
-            if (rewarded == null) return false;
-            float t = Time.unscaledTime;
-            if (t - readyCheckedAt >= ReadyRecheckSeconds)
-            {
-                readyCache = rewarded.CanShowAd();   // ads expire after ~1 h; re-validate every 30 s (taps re-check fresh)
-                readyCheckedAt = t;
-            }
-            return readyCache;
-        }
-    }
+    static double Now => GameClock.Current.Realtime;
+
+    /// <summary>Exact slot state: no JNI call (CanShowAd runs only right before Show and in the stale check).</summary>
+    public bool RewardedReady => rewardedSlot != null && rewardedSlot.IsReady(Now);
+    public bool RewardedShowing => rewardedSlot != null && rewardedSlot.State == AdSlotState.Showing;
     public bool TimeWarpReady => RewardedReady && Pacing.TimeWarpOffCooldown;
     AdPacing Pacing => pacing ??= new AdPacing(GameClock.Current)
     {
@@ -74,21 +67,18 @@ public class AdManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
         config = AdConfig.Load();
         ids = config.Active;
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+        if (DebugForceLoadErrors) ids = new AdIds(ids.AppId, DebugBadUnit, DebugBadUnit, ids.Banner);
+#endif
         _ = Pacing;   // session clock starts at launch, not at first ad
+        interstitialPolicy = new InterstitialPolicy(Pacing);
+        rewardedSlot = new AdSlot("rewarded");
+        interstitialSlot = new AdSlot("interstitial");
+        rewardedSlot.Changed += s => GameEvents.RaiseRewardedReady(s.IsReady(Now));
     }
 
-    void OnEnable()
-    {
-        CoinForgePresentation.Changed += OnPresentationChanged;
-        GameEvents.PrestigeDone += TryShowInterstitial;
-        GameEvents.MilestoneMenuOpened += TryShowInterstitial;
-    }
-    void OnDisable()
-    {
-        CoinForgePresentation.Changed -= OnPresentationChanged;
-        GameEvents.PrestigeDone -= TryShowInterstitial;
-        GameEvents.MilestoneMenuOpened -= TryShowInterstitial;
-    }
+    void OnEnable() => CoinForgePresentation.Changed += OnPresentationChanged;
+    void OnDisable() => CoinForgePresentation.Changed -= OnPresentationChanged;
 
     void Start() => StartAfterConsent();
 
@@ -175,10 +165,27 @@ public class AdManager : MonoBehaviour
         Invoke(nameof(RequestConsent), ConsentRetrySeconds);
     }
 
+    // A full-screen ad pauses Unity (its AdActivity covers ours). That resume is not a return from the background.
+    bool pausedByOwnAd;
+
     void OnApplicationPause(bool paused)
     {
         // Back from background (maybe online again): retry right away if ads never started.
         if (!paused && consentStarted && !initStarted && !consentInFlight) RequestConsent();
+        if (rewardedSlot == null) return;
+        if (paused)
+        {
+            pausedByOwnAd = rewardedSlot.State == AdSlotState.Showing || interstitialSlot.State == AdSlotState.Showing;
+            return;
+        }
+        if (pausedByOwnAd) { pausedByOwnAd = false; return; }   // closed/failed callbacks follow on the main thread
+        // IC-ADS-01: no interstitial in the first 3 minutes after a return; replace ads that went stale while away;
+        // one immediate retry for a failed slot (still >= 10 s after its failure).
+        Pacing.MarkForeground();
+        double now = Now;
+        rewardedSlot.RetrySoon(now);
+        interstitialSlot.RetrySoon(now);
+        if (sdkReady) CheckStale(now);
     }
 
     /// <summary>"Privacy settings" button: lets the user change or withdraw consent.</summary>
@@ -222,6 +229,12 @@ public class AdManager : MonoBehaviour
         ConsentInformation.Reset();
         Debug.Log("[Consent] Reset");
     }
+
+    // ---------- IC-ADS-01 backoff testing (dev builds only) ----------
+    // Rewarded/interstitial use a unit id that does not exist, so every real request fails (applies on restart).
+    public const string DebugFailKey = "dbg_ads_fail";
+    const string DebugBadUnit = "ca-app-pub-3940256099942544/1111111111";
+    public static bool DebugForceLoadErrors => PlayerPrefs.GetInt(DebugFailKey, 0) == 1;
 #endif
 
     bool initStarted;
@@ -249,9 +262,10 @@ public class AdManager : MonoBehaviour
     {
         if (!sdkReady || loadingStarted || CoinForgePresentation.AdsBlocked) return;
         loadingStarted = true;
-        LoadRewarded();
-#if !CF_STORE_SHOTS   // IC-06 store-screenshot build: no banner, no interstitial on screen
-        LoadInterstitial();
+        nextStaleCheck = Now + StaleCheckSeconds;
+        Tick();
+        InvokeRepeating(nameof(Tick), TickSeconds, TickSeconds);
+#if !CF_STORE_SHOTS   // IC-06 store-screenshot build: no banner on screen
         ShowBanner();
 #endif
     }
@@ -267,45 +281,139 @@ public class AdManager : MonoBehaviour
         else a();
     }
 
-    // ================= REWARDED =================
-    void LoadRewarded()
-    {
-        rewarded?.Destroy();
-        rewarded = null;
-        GameEvents.RaiseRewardedReady(false);
+    // ================= SLOT HEARTBEAT (IC-ADS-01) =================
+    // 1 Hz, plain arithmetic: retries/lazy loads; the stale check (with its one CanShowAd JNI call) runs every 60 s.
+    const float TickSeconds = 1f;
+    const double StaleCheckSeconds = 60;
+    double nextStaleCheck;
+    bool wasOffline;
 
+    void Tick()
+    {
+        double now = Now;
+        bool offline = Application.internetReachability == NetworkReachability.NotReachable;
+        if (offline) { wasOffline = true; return; }        // retries wait while offline
+        if (wasOffline)
+        {
+            wasOffline = false;                               // back online: one retry soon (>= 10 s after failure)
+            rewardedSlot.RetrySoon(now);
+            interstitialSlot.RetrySoon(now);
+        }
+        if (now >= nextStaleCheck) CheckStale(now);
+        if (CoinForgePresentation.AdsBlocked) return;
+        LoadRewarded(now);
+#if !CF_STORE_SHOTS
+        if (interstitialPolicy.ShouldLoad(interstitialSlot.CanLoad(now), CoinForgePresentation.AdsBlocked))
+            LoadInterstitial(now);
+#endif
+    }
+
+    void Update()
+    {
+        if (interstitialPolicy == null || !interstitialPolicy.HasPending) return;   // nothing to decide this frame
+        double now = Now;
+        bool pointerDown = Input.touchCount > 0 || Input.GetMouseButton(0);
+        bool uiBusy = UiBusy != null && UiBusy();
+        var decision = interstitialPolicy.Evaluate(now, pointerDown, CoinForgePresentation.AdsBlocked, uiBusy,
+                                                   interstitialSlot.IsReady(now));
+        if (decision == InterstitialDecision.Show) ShowInterstitial(now);
+        else if (decision == InterstitialDecision.Dropped)
+            Debug.Log($"[Ads] interstitial opportunity dropped: {interstitialPolicy.LastDropReason}");
+    }
+
+    /// <summary>Stale (55 min) or no longer showable ads are destroyed; the rewarded slot reloads at once.</summary>
+    void CheckStale(double now)
+    {
+        nextStaleCheck = now + StaleCheckSeconds;
+        if (rewardedSlot.State == AdSlotState.Ready)
+        {
+            if (rewardedSlot.IsStale(now)) ExpireRewarded("stale_55min");
+            else if (rewarded == null || !rewarded.CanShowAd()) ExpireRewarded("cannot_show");
+        }
+        if (interstitialSlot.State == AdSlotState.Ready)
+        {
+            if (interstitialSlot.IsStale(now)) ExpireInterstitial("stale_55min");
+            else if (interstitial == null || !interstitial.CanShowAd()) ExpireInterstitial("cannot_show");
+        }
+    }
+
+    // ================= REWARDED =================
+    void LoadRewarded(double now)
+    {
+        if (!sdkReady || !rewardedSlot.TryBeginLoad(now)) return;   // refused: already loading/ready/showing/backoff
+        int attempt = rewardedSlot.Attempt + 1;
+        AdLog.Event("rewarded", "request", null, null, attempt);
         RewardedAd.Load(ids.Rewarded, new AdRequest(), (ad, err) => OnMain(() =>
         {
+            double t = Now, latency = (t - rewardedSlot.RequestedAt) * 1000;
             if (err != null || ad == null)
             {
-                Debug.LogWarning($"[Ads] Rewarded load failed: {err}");
-                Invoke(nameof(LoadRewarded), 30f); // retry
+                AdLog.Event("rewarded", "failed", err?.GetCode(), err?.GetMessage(), attempt, latency);
+                ad?.Destroy();
+                rewardedSlot.OnLoadFailed(t);
                 return;
             }
+            rewarded?.Destroy();
             rewarded = ad;
-            readyCheckedAt = float.NegativeInfinity;   // new ad: validate on next read
+            ad.OnAdFullScreenContentOpened += () => OnMain(() => AdLog.Event("rewarded", "shown"));
             ad.OnAdFullScreenContentClosed += () => OnMain(OnRewardedClosed);
-            ad.OnAdFullScreenContentFailed += e => OnMain(() => { Debug.LogWarning($"[Ads] Rewarded show failed: {e}"); LoadRewarded(); });
-            GameEvents.RaiseRewardedReady(true);
+            ad.OnAdFullScreenContentFailed += e => OnMain(() => OnRewardedShowFailed(e));
+            AdLog.Event("rewarded", "loaded", null, null, attempt, latency);
+            rewardedSlot.OnLoaded(t);
         }));
     }
 
-    /// <summary>Called by UI buttons: Boost2x, TimeWarp, OfflineDouble.</summary>
+    void ExpireRewarded(string reason)
+    {
+        AdLog.Event("rewarded", "expired", null, reason);
+        rewarded?.Destroy();
+        rewarded = null;
+        rewardedSlot.Expire();
+        if (!CoinForgePresentation.AdsBlocked) LoadRewarded(Now);
+    }
+
+    /// <summary>Called by UI buttons: Boost2x, TimeWarp, OfflineDouble. False = not shown (button shows "Loading…").</summary>
     public bool ShowRewarded(RewardType type)
     {
-        if (CoinForgePresentation.AdsBlocked || rewarded == null || !rewarded.CanShowAd()) return false;   // fresh check on the user's tap
-        if (type == RewardType.TimeWarp && !TimeWarpReady) return false;
+        if (CoinForgePresentation.AdsBlocked || rewardedSlot == null) return false;
+        if (type == RewardType.TimeWarp && !Pacing.TimeWarpOffCooldown) return false;
+        double now = Now;
+        if (rewardedSlot.IsStale(now)) { ExpireRewarded("stale_55min"); return false; }
+        if (!rewardedSlot.IsReady(now)) return false;
+        if (rewarded == null || !rewarded.CanShowAd()) { ExpireRewarded("cannot_show"); return false; }   // fresh check
+        if (!rewardedSlot.TryBeginShow(now)) return false;
 
+        Pacing.RewardedShowing = true;
         rewardFlow.Begin(type);
-        rewarded.Show(_ => OnMain(() => { if (rewardFlow.OnEarned()) Grant(); })); // onUserEarnedReward
+        AdLog.Event("rewarded", "show", null, type.ToString());
+        rewarded.Show(_ => OnMain(() =>
+        {
+            AdLog.Event("rewarded", "earned", null, rewardFlow.Pending.ToString());
+            if (rewardFlow.OnEarned()) Grant();
+        }));
         return true;
     }
 
     void OnRewardedClosed()
     {
+        AdLog.Event("rewarded", "closed");
         Pacing.MarkRewardedClosed();
         if (rewardFlow.OnClosed()) Grant();
-        LoadRewarded();
+        rewarded?.Destroy();
+        rewarded = null;
+        rewardedSlot.OnClosed();                 // the one reload path
+        if (!CoinForgePresentation.AdsBlocked) LoadRewarded(Now);
+    }
+
+    void OnRewardedShowFailed(AdError error)
+    {
+        AdLog.Event("rewarded", "show_failed", error?.GetCode(), error?.GetMessage());
+        Pacing.MarkRewardedClosed();
+        rewardFlow.OnClosed();                   // ends the flight without a reward
+        rewarded?.Destroy();
+        rewarded = null;
+        rewardedSlot.OnShowFailed();             // -> Idle -> reload (button back to "Loading…")
+        if (!CoinForgePresentation.AdsBlocked) LoadRewarded(Now);
     }
 
     // Earned and Closed can arrive in either order on Android (RewardFlow grants on the second, exactly once).
@@ -316,30 +424,82 @@ public class AdManager : MonoBehaviour
         GameEvents.RaiseReward(rewardFlow.Pending);
     }
 
-    // ================= INTERSTITIAL =================
-    void LoadInterstitial()
+    // ================= INTERSTITIAL (lazy, natural breaks) =================
+    /// <summary>The player tapped the coin or a buy button (interstitials wait for the fingers).</summary>
+    public void NotifyTap() => interstitialPolicy?.OnTap(Now);
+
+    /// <summary>A natural break: dialog closed, milestone reached, purchase. Shown later only if every rule allows.</summary>
+    public void OfferInterstitial(InterstitialTrigger trigger)
     {
-        interstitial?.Destroy();
-        interstitial = null;
+        if (interstitialPolicy == null || !interstitialPolicy.Offer(trigger, Now)) return;
+        Debug.Log("[Ads] interstitial opportunity: " + trigger);
+    }
+
+    void LoadInterstitial(double now)
+    {
+        if (!sdkReady || !interstitialSlot.TryBeginLoad(now)) return;
+        int attempt = interstitialSlot.Attempt + 1;
+        AdLog.Event("interstitial", "request", null, null, attempt);
         InterstitialAd.Load(ids.Interstitial, new AdRequest(), (ad, err) => OnMain(() =>
         {
-            if (err != null || ad == null) { Invoke(nameof(LoadInterstitial), 60f); return; }
+            double t = Now, latency = (t - interstitialSlot.RequestedAt) * 1000;
+            if (err != null || ad == null)
+            {
+                AdLog.Event("interstitial", "failed", err?.GetCode(), err?.GetMessage(), attempt, latency);
+                ad?.Destroy();
+                interstitialSlot.OnLoadFailed(t);
+                return;
+            }
+            interstitial?.Destroy();
             interstitial = ad;
-            ad.OnAdFullScreenContentClosed += () => OnMain(LoadInterstitial);
-            ad.OnAdFullScreenContentFailed += _ => OnMain(LoadInterstitial);
+            ad.OnAdFullScreenContentOpened += () => OnMain(() =>
+            {
+                Pacing.MarkInterstitialShown();
+                AdLog.Event("interstitial", "shown");
+            });
+            ad.OnAdFullScreenContentClosed += () => OnMain(OnInterstitialClosed);
+            ad.OnAdFullScreenContentFailed += e => OnMain(() => OnInterstitialShowFailed(e));
+            AdLog.Event("interstitial", "loaded", null, null, attempt, latency);
+            interstitialSlot.OnLoaded(t);
         }));
     }
 
-    public void TryShowInterstitial()
+    void ShowInterstitial(double now)
     {
-        if (CoinForgePresentation.AdsBlocked || !Pacing.InterstitialAllowed) return;
-        if (interstitial == null || !interstitial.CanShowAd()) return;
-
-        Pacing.MarkInterstitialShown();
+        if (interstitialSlot.IsStale(now)) { ExpireInterstitial("stale_55min"); return; }
+        if (interstitial == null || !interstitial.CanShowAd()) { ExpireInterstitial("cannot_show"); return; }
+        if (!interstitialSlot.TryBeginShow(now)) return;
+        AdLog.Event("interstitial", "show", null, interstitialPolicy.PendingTrigger.ToString());
         interstitial.Show();
     }
 
+    // No reload here: the next interstitial is loaded lazily when the cooldown is almost over (InterstitialPolicy).
+    void OnInterstitialClosed()
+    {
+        AdLog.Event("interstitial", "closed");
+        interstitial?.Destroy();
+        interstitial = null;
+        interstitialSlot.OnClosed();
+    }
+
+    void OnInterstitialShowFailed(AdError error)
+    {
+        AdLog.Event("interstitial", "show_failed", error?.GetCode(), error?.GetMessage());
+        interstitial?.Destroy();
+        interstitial = null;
+        interstitialSlot.OnShowFailed();
+    }
+
+    void ExpireInterstitial(string reason)
+    {
+        AdLog.Event("interstitial", "expired", null, reason);
+        interstitial?.Destroy();
+        interstitial = null;
+        interstitialSlot.Expire();
+    }
+
     // ================= BANNER =================
+    // The SDK refreshes the banner by itself; "loaded" is logged for every refresh, "request" only for our LoadAd.
     void ShowBanner()
     {
         banner?.Destroy();
@@ -348,12 +508,13 @@ public class AdManager : MonoBehaviour
         bannerHeightPx = 0;
         banner.OnBannerAdLoaded += () => OnMain(() =>
         {
+            AdLog.Event("banner", "loaded");
             bannerHeightPx = banner.GetHeightInPixels();   // read once per load, not per UI refresh
             if (CoinForgePresentation.AdsBlocked) banner.Hide();
-            Debug.Log($"[Ads] Banner height px: {bannerHeightPx}");
         });
-        banner.OnBannerAdLoadFailed += e => OnMain(() => Debug.LogWarning($"[Ads] Banner load failed: {e}"));
+        banner.OnBannerAdLoadFailed += e => OnMain(() => AdLog.Event("banner", "failed", e?.GetCode(), e?.GetMessage()));
         if (CoinForgePresentation.AdsBlocked) banner.Hide();
+        AdLog.Event("banner", "request");
         banner.LoadAd(new AdRequest());
     }
 

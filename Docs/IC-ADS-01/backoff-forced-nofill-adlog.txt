@@ -1,0 +1,44 @@
+19:20:11 START
+19:33:12 END
+
+12-17 19:20:19.103 I/Unity   (18609): [AdLog] fmt=rewarded ev=request code=- msg=- attempt=1 latencyMs=- session=4
+12-17 19:20:19.163 I/Unity   (18609): [AdLog] fmt=banner ev=request code=- msg=- attempt=- latencyMs=- session=4
+12-17 19:20:20.095 I/Unity   (18609): [AdLog] fmt=rewarded ev=failed code=3 msg=Publisher_data_not_found._<https://support.google.com/admob/answer/9905175#9> attempt=1 latencyMs=1471 session=5
+12-17 19:20:22.119 I/Unity   (18609): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=7
+12-17 19:20:28.828 I/Unity   (18609): [AdLog] fmt=rewarded ev=request code=- msg=- attempt=2 latencyMs=- session=14
+12-17 19:20:29.462 I/Unity   (18609): [AdLog] fmt=rewarded ev=failed code=3 msg=Publisher_data_not_found._<https://support.google.com/admob/answer/9905175#9> attempt=2 latencyMs=631 session=14
+12-17 19:20:46.832 I/Unity   (18609): [AdLog] fmt=rewarded ev=request code=- msg=- attempt=3 latencyMs=- session=32
+12-17 19:20:47.417 I/Unity   (18609): [AdLog] fmt=rewarded ev=failed code=3 msg=Publisher_data_not_found._<https://support.google.com/admob/answer/9905175#9> attempt=3 latencyMs=585 session=32
+12-17 19:21:32.832 I/Unity   (18609): [AdLog] fmt=rewarded ev=request code=- msg=- attempt=4 latencyMs=- session=78
+12-17 19:21:33.575 I/Unity   (18609): [AdLog] fmt=rewarded ev=failed code=3 msg=Publisher_data_not_found._<https://support.google.com/admob/answer/9905175#9> attempt=4 latencyMs=743 session=78
+12-17 19:21:34.191 I/Unity   (18609): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=79
+12-17 19:22:45.841 I/Unity   (18609): [AdLog] fmt=interstitial ev=request code=- msg=- attempt=1 latencyMs=- session=151
+12-17 19:22:46.211 I/Unity   (18609): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=151
+12-17 19:22:46.486 I/Unity   (18609): [AdLog] fmt=interstitial ev=failed code=3 msg=Publisher_data_not_found._<https://support.google.com/admob/answer/9905175#9> attempt=1 latencyMs=645 session=151
+12-17 19:22:50.822 I/Unity   (18609): [AdLog] fmt=rewarded ev=request code=- msg=- attempt=5 latencyMs=- session=156
+12-17 19:22:51.305 I/Unity   (18609): [AdLog] fmt=rewarded ev=failed code=3 msg=Publisher_data_not_found._<https://support.google.com/admob/answer/9905175#9> attempt=5 latencyMs=483 session=156
+12-17 19:22:58.833 I/Unity   (18609): [AdLog] fmt=interstitial ev=request code=- msg=- attempt=2 latencyMs=- session=164
+12-17 19:22:59.378 I/Unity   (18609): [AdLog] fmt=interstitial ev=failed code=3 msg=Publisher_data_not_found._<https://support.google.com/admob/answer/9905175#9> attempt=2 latencyMs=542 session=164
+12-17 19:23:22.830 I/Unity   (18609): [AdLog] fmt=interstitial ev=request code=- msg=- attempt=3 latencyMs=- session=188
+12-17 19:23:23.315 I/Unity   (18609): [AdLog] fmt=interstitial ev=failed code=3 msg=Publisher_data_not_found._<https://support.google.com/admob/answer/9905175#9> attempt=3 latencyMs=486 session=188
+12-17 19:23:58.025 I/Unity   (18609): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=223
+12-17 19:24:03.832 I/Unity   (18609): [AdLog] fmt=interstitial ev=request code=- msg=- attempt=4 latencyMs=- session=229
+12-17 19:24:04.337 I/Unity   (18609): [AdLog] fmt=interstitial ev=failed code=3 msg=Publisher_data_not_found._<https://support.google.com/admob/answer/9905175#9> attempt=4 latencyMs=506 session=229
+12-17 19:25:10.014 I/Unity   (18609): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=295
+12-17 19:25:23.835 I/Unity   (18609): [AdLog] fmt=interstitial ev=request code=- msg=- attempt=5 latencyMs=- session=309
+12-17 19:25:24.351 I/Unity   (18609): [AdLog] fmt=interstitial ev=failed code=3 msg=Publisher_data_not_found._<https://support.google.com/admob/answer/9905175#9> attempt=5 latencyMs=516 session=309
+12-17 19:26:00.842 I/Unity   (18609): [AdLog] fmt=rewarded ev=request code=- msg=- attempt=6 latencyMs=- session=346
+12-17 19:26:01.319 I/Unity   (18609): [AdLog] fmt=rewarded ev=failed code=3 msg=Publisher_data_not_found._<https://support.google.com/admob/answer/9905175#9> attempt=6 latencyMs=485 session=346
+12-17 19:26:21.667 I/Unity   (18609): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=366
+12-17 19:27:33.935 I/Unity   (18609): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=439
+12-17 19:27:52.830 I/Unity   (18609): [AdLog] fmt=interstitial ev=request code=- msg=- attempt=6 latencyMs=- session=458
+12-17 19:27:53.310 I/Unity   (18609): [AdLog] fmt=interstitial ev=failed code=3 msg=Publisher_data_not_found._<https://support.google.com/admob/answer/9905175#9> attempt=6 latencyMs=480 session=458
+12-17 19:28:45.946 I/Unity   (18609): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=511
+12-17 19:29:57.901 I/Unity   (18609): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=583
+12-17 19:30:05.822 I/Unity   (18609): [AdLog] fmt=rewarded ev=request code=- msg=- attempt=7 latencyMs=- session=591
+12-17 19:30:06.322 I/Unity   (18609): [AdLog] fmt=rewarded ev=failed code=3 msg=Publisher_data_not_found._<https://support.google.com/admob/answer/9905175#9> attempt=7 latencyMs=500 session=591
+12-17 19:31:09.857 I/Unity   (18609): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=655
+12-17 19:32:21.749 I/Unity   (18609): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=727
+12-17 19:32:53.824 I/Unity   (18609): [AdLog] fmt=interstitial ev=request code=- msg=- attempt=7 latencyMs=- session=759
+12-17 19:32:54.454 I/Unity   (18609): [AdLog] fmt=interstitial ev=failed code=3 msg=Publisher_data_not_found._<https://support.google.com/admob/answer/9905175#9> attempt=7 latencyMs=629 session=759
+12-17 19:33:33.645 I/Unity   (18609): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=798

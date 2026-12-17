@@ -1,0 +1,67 @@
+18:31:37 START temp=410
+18:44:01 NET_OFF
+18:49:27 NET_ON
+19:02:09 END cycles=73 temp=430
+
+12-17 18:31:54.283 I/Unity   (11766): [AdLog] fmt=rewarded ev=request code=- msg=- attempt=1 latencyMs=- session=13
+12-17 18:31:54.299 I/Unity   (11766): [AdLog] fmt=banner ev=request code=- msg=- attempt=- latencyMs=- session=13
+12-17 18:32:03.773 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=23
+12-17 18:32:11.689 I/Unity   (11766): [AdLog] fmt=rewarded ev=loaded code=- msg=- attempt=1 latencyMs=17667 session=31
+12-17 18:33:15.250 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=94
+12-17 18:34:12.027 I/Unity   (11766): [AdLog] fmt=interstitial ev=request code=- msg=- attempt=1 latencyMs=- session=151
+12-17 18:34:16.523 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=155
+12-17 18:34:17.172 I/Unity   (11766): [AdLog] fmt=interstitial ev=loaded code=- msg=- attempt=1 latencyMs=5145 session=156
+12-17 18:34:59.608 I/Unity   (11766): [AdLog] fmt=interstitial ev=show code=- msg=DialogClosed attempt=- latencyMs=- session=198
+12-17 18:35:31.621 I/Unity   (11766): [AdLog] fmt=interstitial ev=shown code=- msg=- attempt=- latencyMs=- session=231
+12-17 18:35:31.622 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=231
+12-17 18:35:31.630 I/Unity   (11766): [AdLog] fmt=interstitial ev=closed code=- msg=- attempt=- latencyMs=- session=231
+12-17 18:36:36.484 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=295
+12-17 18:37:38.171 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=357
+12-17 18:38:39.661 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=419
+12-17 18:39:41.566 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=480
+12-17 18:40:01.955 I/Unity   (11766): [AdLog] fmt=interstitial ev=request code=- msg=- attempt=1 latencyMs=- session=501
+12-17 18:40:03.542 I/Unity   (11766): [AdLog] fmt=interstitial ev=loaded code=- msg=- attempt=1 latencyMs=1591 session=502
+12-17 18:40:42.947 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=542
+12-17 18:41:07.244 I/Unity   (11766): [AdLog] fmt=interstitial ev=show code=- msg=DialogClosed attempt=- latencyMs=- session=566
+12-17 18:41:38.955 I/Unity   (11766): [AdLog] fmt=interstitial ev=shown code=- msg=- attempt=- latencyMs=- session=598
+12-17 18:41:38.955 I/Unity   (11766): [AdLog] fmt=interstitial ev=closed code=- msg=- attempt=- latencyMs=- session=598
+12-17 18:41:45.402 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=604
+12-17 18:42:47.534 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=666
+12-17 18:43:49.220 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=728
+12-17 18:44:49.494 I/Unity   (11766): [AdLog] fmt=banner ev=failed code=0 msg=Error_while_connecting_to_ad_server:_Unable_to_resolve_host_"googleads.g.doublec attempt=- latencyMs=- session=788
+12-17 18:45:49.657 I/Unity   (11766): [AdLog] fmt=banner ev=failed code=0 msg=Error_while_connecting_to_ad_server:_Unable_to_resolve_host_"googleads.g.doublec attempt=- latencyMs=- session=849
+12-17 18:46:49.777 I/Unity   (11766): [AdLog] fmt=banner ev=failed code=0 msg=Error_while_connecting_to_ad_server:_Unable_to_resolve_host_"googleads.g.doublec attempt=- latencyMs=- session=909
+12-17 18:47:49.978 I/Unity   (11766): [AdLog] fmt=banner ev=failed code=0 msg=Error_while_connecting_to_ad_server:_Unable_to_resolve_host_"googleads.g.doublec attempt=- latencyMs=- session=969
+12-17 18:48:50.113 I/Unity   (11766): [AdLog] fmt=banner ev=failed code=0 msg=Error_while_connecting_to_ad_server:_Unable_to_resolve_host_"googleads.g.doublec attempt=- latencyMs=- session=1029
+12-17 18:49:31.557 I/Unity   (11766): [AdLog] fmt=interstitial ev=request code=- msg=- attempt=1 latencyMs=- session=1070
+12-17 18:49:47.258 I/Unity   (11766): [AdLog] fmt=interstitial ev=loaded code=- msg=- attempt=1 latencyMs=15693 session=1086
+12-17 18:49:52.600 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=1091
+12-17 18:50:10.788 I/Unity   (11766): [AdLog] fmt=interstitial ev=show code=- msg=BuyBreak attempt=- latencyMs=- session=1110
+12-17 18:50:44.287 I/Unity   (11766): [AdLog] fmt=interstitial ev=shown code=- msg=- attempt=- latencyMs=- session=1143
+12-17 18:50:44.287 I/Unity   (11766): [AdLog] fmt=interstitial ev=closed code=- msg=- attempt=- latencyMs=- session=1143
+12-17 18:50:54.203 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=1153
+12-17 18:51:55.661 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=1215
+12-17 18:52:20.770 I/Unity   (11766): [AdLog] fmt=rewarded ev=show code=- msg=Boost2x attempt=- latencyMs=- session=1240
+12-17 18:53:00.992 I/Unity   (11766): [AdLog] fmt=rewarded ev=shown code=- msg=- attempt=- latencyMs=- session=1280
+12-17 18:53:00.992 I/Unity   (11766): [AdLog] fmt=rewarded ev=earned code=- msg=Boost2x attempt=- latencyMs=- session=1280
+12-17 18:53:00.992 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=1280
+12-17 18:53:00.997 I/Unity   (11766): [AdLog] fmt=rewarded ev=closed code=- msg=- attempt=- latencyMs=- session=1280
+12-17 18:53:01.002 I/Unity   (11766): [AdLog] fmt=rewarded ev=request code=- msg=- attempt=1 latencyMs=- session=1280
+12-17 18:53:13.558 I/Unity   (11766): [AdLog] fmt=rewarded ev=loaded code=- msg=- attempt=1 latencyMs=12555 session=1292
+12-17 18:54:22.147 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=1361
+12-17 18:55:31.119 I/Unity   (11766): [AdLog] fmt=interstitial ev=request code=- msg=- attempt=1 latencyMs=- session=1430
+12-17 18:55:33.088 I/Unity   (11766): [AdLog] fmt=interstitial ev=loaded code=- msg=- attempt=1 latencyMs=1969 session=1432
+12-17 18:55:33.844 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=1433
+12-17 18:56:39.273 I/Unity   (11766): [AdLog] fmt=interstitial ev=show code=- msg=DialogClosed attempt=- latencyMs=- session=1498
+12-17 18:57:10.950 I/Unity   (11766): [AdLog] fmt=interstitial ev=shown code=- msg=- attempt=- latencyMs=- session=1530
+12-17 18:57:10.950 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=1530
+12-17 18:57:10.974 I/Unity   (11766): [AdLog] fmt=interstitial ev=closed code=- msg=- attempt=- latencyMs=- session=1530
+12-17 18:57:46.416 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=1565
+12-17 18:58:47.729 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=1627
+12-17 18:59:49.080 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=1688
+12-17 19:00:50.610 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=1750
+12-17 19:01:41.732 I/Unity   (11766): [AdLog] fmt=interstitial ev=request code=- msg=- attempt=1 latencyMs=- session=1801
+12-17 19:01:43.416 I/Unity   (11766): [AdLog] fmt=interstitial ev=loaded code=- msg=- attempt=1 latencyMs=1684 session=1802
+12-17 19:01:52.320 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=1811
+12-17 19:02:53.703 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=1873
+12-17 19:03:54.903 I/Unity   (11766): [AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=1934

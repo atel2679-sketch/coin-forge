@@ -38,6 +38,8 @@ public sealed partial class CoinForgeUI : MonoBehaviour
     void Start()
     {
         Application.targetFrameRate = 60;
+        // IC-ADS-01: no interstitial while a dialog, the tutorial, the startup screens or a rewarded ad are up.
+        AdManager.UiBusy = () => dialog != Dialog.None || InTutorial || adInFlight || !startupScreensReady;
         offline = FindFirstObjectByType<OfflineEarnings>();
         double.TryParse(PlayerPrefs.GetString(PlayTimeKey), NumberStyles.Float,
             CultureInfo.InvariantCulture, out savedPlayTime);
@@ -145,7 +147,9 @@ public sealed partial class CoinForgeUI : MonoBehaviour
 
     void OnAdReady(bool ready)
     {
-        if (!ready) adInFlight = false;
+        // IC-ADS-01: the slot reports every state change. Not ready and not on screen = closed, failed or reloading:
+        // the button must never stay stuck "in flight".
+        if (!ready && (AdManager.I == null || !AdManager.I.RewardedShowing)) adInFlight = false;
         if (safe != null) RefreshAdControls();
     }
 
@@ -156,7 +160,9 @@ public sealed partial class CoinForgeUI : MonoBehaviour
 
     void OnPrestige()
     {
-        if (dialog == Dialog.Prestige) CloseDialog();
+        if (dialog != Dialog.Prestige) return;
+        CloseDialog();
+        AdManager.I?.OfferInterstitial(InterstitialTrigger.DialogClosed);   // the Prestige result is a natural break
     }
 
     void ShowAd(RewardType type)
@@ -286,8 +292,15 @@ public sealed partial class CoinForgeUI : MonoBehaviour
     {
         if (InTutorial && (tutorialStep != 2 || index != 0)) return;
         var engine = IdleEngine.I;
+        int before = engine.Upgrades.Owned[index];
         bool bought = quantity == 0 ? engine.BuyMax(index) : engine.Buy(index, quantity);
         if (InTutorial && bought) SetTutorialStep(3);
+        // IC-ADS-01: a purchase is a possible break (only if long since the last interstitial); crossing a multiple of
+        // 25 is a milestone. The ad still waits for the fingers to rest (InterstitialPolicy).
+        AdManager.I?.NotifyTap();
+        if (!bought || InTutorial || AdManager.I == null) return;
+        bool milestone = engine.Upgrades.Owned[index] / MilestoneStep > before / MilestoneStep;
+        AdManager.I.OfferInterstitial(milestone ? InterstitialTrigger.Milestone : InterstitialTrigger.BuyBreak);
     }
 
     void Open(Dialog next)
@@ -305,14 +318,16 @@ public sealed partial class CoinForgeUI : MonoBehaviour
     void OpenStats()
     {
         if (InTutorial) return;
-        Open(Dialog.Stats);
-        GameEvents.RaiseMilestoneMenu();
+        Open(Dialog.Stats);   // IC-ADS-01: no ad on opening; closing Stats is the break (CloseDialog)
     }
 
     void CloseDialog()
     {
+        var closed = dialog;
         dialog = Dialog.None;
         modal.gameObject.SetActive(false);
+        // IC-ADS-01: closing Stats or How to Play is a natural break (the Prestige result is offered in OnPrestige).
+        if (closed == Dialog.Stats || closed == Dialog.Help) AdManager.I?.OfferInterstitial(InterstitialTrigger.DialogClosed);
     }
 
     void Collect()
