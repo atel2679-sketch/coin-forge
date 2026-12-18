@@ -1,0 +1,46 @@
+IC-ADS-01 smoke test, final AAB v1.0.2 (8f62d09), Redmi Note 7, 2026-12-18
+
+10:30:17 START temp=350
+10:30:33 tutorial skipped
+10:33:29 Boost tapped
+10:33:34 REWARDED SHOWN
+10:34:16 REWARDED CLOSED
+10:35:34 I1 Stats closed
+10:35:37 I1 INTERSTITIAL SHOWN after Stats close
+10:36:11 I1 interstitial closed
+10:41:31 I2 Stats closed
+10:41:34 I2 INTERSTITIAL SHOWN after Stats close
+10:42:08 I2 interstitial closed
+10:42:15 END pid=23736 focus=coinforge/com.unity3d.player.UnityPlayerGameActivity temp=400
+
+[AdLog] fmt=rewarded ev=request code=- msg=- attempt=1 latencyMs=- session=3
+[AdLog] fmt=banner ev=request code=- msg=- attempt=- latencyMs=- session=3
+[AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=17
+[AdLog] fmt=rewarded ev=loaded code=- msg=- attempt=1 latencyMs=25242 session=28
+[AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=78
+[AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=140
+[AdLog] fmt=interstitial ev=request code=- msg=- attempt=1 latencyMs=- session=151
+[AdLog] fmt=interstitial ev=loaded code=- msg=- attempt=1 latencyMs=1417 session=152
+[AdLog] fmt=rewarded ev=show code=- msg=Boost2x attempt=- latencyMs=- session=190
+[AdLog] fmt=rewarded ev=shown code=- msg=- attempt=- latencyMs=- session=234
+[AdLog] fmt=rewarded ev=earned code=- msg=Boost2x attempt=- latencyMs=- session=234
+[AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=234
+[AdLog] fmt=rewarded ev=closed code=- msg=- attempt=- latencyMs=- session=234
+[AdLog] fmt=rewarded ev=request code=- msg=- attempt=1 latencyMs=- session=234
+[AdLog] fmt=rewarded ev=loaded code=- msg=- attempt=1 latencyMs=1704 session=236
+[AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=265
+[AdLog] fmt=interstitial ev=show code=- msg=DialogClosed attempt=- latencyMs=- session=316
+[AdLog] fmt=interstitial ev=shown code=- msg=- attempt=- latencyMs=- session=349
+[AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=349
+[AdLog] fmt=interstitial ev=closed code=- msg=- attempt=- latencyMs=- session=349
+[AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=387
+[AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=449
+[AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=510
+[AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=571
+[AdLog] fmt=interstitial ev=request code=- msg=- attempt=1 latencyMs=- session=619
+[AdLog] fmt=interstitial ev=loaded code=- msg=- attempt=1 latencyMs=1401 session=621
+[AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=633
+[AdLog] fmt=interstitial ev=show code=- msg=DialogClosed attempt=- latencyMs=- session=672
+[AdLog] fmt=interstitial ev=shown code=- msg=- attempt=- latencyMs=- session=706
+[AdLog] fmt=banner ev=loaded code=- msg=- attempt=- latencyMs=- session=706
+[AdLog] fmt=interstitial ev=closed code=- msg=- attempt=- latencyMs=- session=706
